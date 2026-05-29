@@ -1,0 +1,78 @@
+/* frontend/app/globals.css */
+
+/* 1. 変数の定義（デザインシステム） */
+:root {
+  --background: 240 10% 3.9%;   /* 極めて深いグレー（ほぼ黒） */
+  --foreground: 0 0% 98%;       /* 温かみのあるほぼ真っ白 */
+  
+  --primary: 263.4 83.3% 57.8%; /* プレミアムなバイオレット紫 */
+  --primary-hover: 263.4 83.3% 47.8%;
+  
+  --accent: 180 100% 50%;       /* サイバー感のあるシアン水色（調子が良い時用） */
+  --destructive: 0 84.2% 60.2%; /* 鮮やかなレッド赤（調子が悪い時＝愚痴用） */
+  
+  --card: 240 10% 6%;           /* カード型UIの背景色（少しだけ明るいグレー） */
+  --border: 240 3.7% 15.9%;     /* 境界線の色 */
+  --ring: 263.4 83.3% 57.8%;    /* 入力欄フォーカス時の光る色 */
+}
+
+/* 2. リセットと基本スタイル */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-outfit), var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* 3. 共通で使える美しいUIパーツ・ユーティリティ */
+.glass-panel {
+  background: hsla(var(--card), 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border));
+  border-radius: 24px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+  transform: translateY(-2px);
+}
+
+/* 光るグラデーションテキスト */
+.gradient-text {
+  background: linear-gradient(135deg, #fff 0%, #a855f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* マイクロインタラクション（ボタン用） */
+.btn-primary {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--foreground));
+  border: none;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 14px 0 rgba(168, 85, 247, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: hsl(var(--primary-hover));
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px 0 rgba(168, 85, 247, 0.4);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
