@@ -1,8 +1,11 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import logging
+import os
+from contextlib import asynccontextmanager
+
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-import logging
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from database import engine, Base
 from routers import records, chart, nikkei, seed
@@ -11,33 +14,35 @@ from routers.nikkei import fetch_nikkei_today
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# ブラウザから直接 API を呼ぶときの許可オリジン。'*' は使わない。
+_DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+
+
+def configured_cors_origins() -> list[str]:
+    raw = os.environ.get("CORS_ORIGINS", _DEFAULT_CORS_ORIGINS)
+    origins: list[str] = []
+    for part in raw.split(","):
+        origin = part.strip().rstrip("/")
+        if not origin:
+            continue
+        if origin == "*":
+            logger.warning("Ignoring CORS origin '*'; set explicit origins in CORS_ORIGINS")
+            continue
+        origins.append(origin)
+    return origins
+
+
 # テーブル作成
 Base.metadata.create_all(bind=engine)
-
-app = FastAPI(title="ware_chart API", version="2.0.0")
-
-# CORS（フロントエンドからのアクセスを許可）
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(records.router)
-app.include_router(chart.router)
-app.include_router(nikkei.router)
-app.include_router(seed.router)
-
 
 # =========================================================
 # APScheduler: 毎日 17:00 JST（08:00 UTC）に日経平均を自動取得
 # =========================================================
 scheduler = AsyncIOScheduler()
 
-@app.on_event("startup")
-async def startup_event():
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
     # 毎日 08:00 UTC = 17:00 JST（東京市場の引け後）
     scheduler.add_job(
         fetch_nikkei_today,
@@ -72,10 +77,27 @@ async def startup_event():
     except Exception as e:
         logger.error(f"Initial setup failed: {e}")
 
-
-@app.on_event("shutdown")
-async def shutdown_event():
+    yield
     scheduler.shutdown()
+
+
+app = FastAPI(title="ware_chart API", version="2.0.0", lifespan=lifespan)
+
+# 許可するオリジンだけを通す。認証はクッキーではなくトークンなので credentials は使わない。
+_cors_origins = configured_cors_origins()
+logger.info("CORS origins: %s", _cors_origins or "(none)")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS", "HEAD"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+app.include_router(records.router)
+app.include_router(chart.router)
+app.include_router(nikkei.router)
+app.include_router(seed.router)
 
 
 @app.get("/api/health")

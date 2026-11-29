@@ -22,8 +22,8 @@ export default function SettingsPage({ onToast }) {
       } else {
         onToast(`✓ ダミーデータ投入完了（体調${res.condition_records}件・日経${res.nikkei_records}件）`)
       }
-    } catch {
-      onToast('データ投入に失敗しました')
+    } catch (e) {
+      onToast(e.message || 'データ投入に失敗しました')
     } finally {
       setSeeding(false)
     }
@@ -35,8 +35,8 @@ export default function SettingsPage({ onToast }) {
     try {
       const res = await seedReset()
       onToast(`リセット完了（体調${res.deleted_condition}件・日経${res.deleted_nikkei}件を削除）`)
-    } catch {
-      onToast('リセットに失敗しました')
+    } catch (e) {
+      onToast(e.message || 'リセットに失敗しました')
     } finally {
       setSeeding(false)
     }

@@ -12,6 +12,7 @@ from typing import List, Optional
 from pydantic import BaseModel
 import logging
 
+from auth import require_api_token
 from database import get_db, SessionLocal
 from models import NikkeiRecord
 
@@ -86,7 +87,7 @@ def fetch_nikkei_today() -> Optional[float]:
 # =========================================================
 @router.get("/", response_model=NikkeiData)
 def get_nikkei_chart(
-    period: str = Query("week", regex="^(week|month|year)$"),
+    period: str = Query("week", pattern="^(week|month|year)$"),
     offset: int = Query(1, ge=0, le=24),
     db: Session = Depends(get_db),
 ):
@@ -179,7 +180,7 @@ def _build_month_points(db, start: date, end: date, labels: List[str], year: int
 # 手動で日経データを今すぐ取得するエンドポイント
 # =========================================================
 @router.post("/fetch")
-def manual_fetch():
+def manual_fetch(_: None = Depends(require_api_token)):
     """手動で日経平均を今すぐ取得"""
     price = fetch_nikkei_today()
     if price is None:

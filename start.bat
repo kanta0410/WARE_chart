@@ -7,6 +7,13 @@ echo   ware_chart - Hackathon App Startup
 echo ============================================
 echo.
 
+if not exist ".env" (
+    echo WARNING: .env was not found.
+    echo Copy .env.example to .env and set API_TOKEN before saving records.
+    echo Chart pages still open. Writes, seed, and reset stay blocked until then.
+    echo.
+)
+
 echo [1/4] Checking Docker Desktop...
 tasklist /fi "imagename eq Docker Desktop.exe" 2>nul | find /i "Docker Desktop.exe" >nul
 if errorlevel 1 (

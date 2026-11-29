@@ -32,7 +32,7 @@ export default function InputPage({ onToast }) {
       setReason('')
       onToast('記録しました ✓')
     } catch (e) {
-      onToast('保存に失敗しました')
+      onToast(e.message || '保存に失敗しました')
     } finally {
       setLoading(false)
     }

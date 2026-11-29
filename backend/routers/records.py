@@ -1,11 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import func
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional
 from datetime import datetime, timezone
-import math
 
+from auth import require_api_token
 from database import get_db
 from models import ConditionRecord
 
@@ -92,21 +91,24 @@ class RecordCreate(BaseModel):
 
 
 class RecordResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     recorded_at: datetime
     action: str
     score: float
     reason: Optional[str]
 
-    class Config:
-        from_attributes = True
-
 
 # =========================================================
 # エンドポイント
 # =========================================================
 @router.post("/", response_model=RecordResponse)
-def create_record(body: RecordCreate, db: Session = Depends(get_db)):
+def create_record(
+    body: RecordCreate,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_api_token),
+):
     if body.action not in ("up", "stay", "down"):
         raise HTTPException(status_code=400, detail="action must be 'up', 'stay', or 'down'")
 
