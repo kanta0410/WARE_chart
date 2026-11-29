@@ -11,6 +11,9 @@ services:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - API_TOKEN=${API_TOKEN:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
     restart: unless-stopped
     networks:
       - app_net
@@ -20,8 +23,10 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: ware_chart_frontend
+    environment:
+      - API_TOKEN=${API_TOKEN:-}
     ports:
-      - "3000:80"
+      - "3000:8080"
     depends_on:
       - backend
     restart: unless-stopped

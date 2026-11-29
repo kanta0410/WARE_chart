@@ -64,7 +64,7 @@ def _get_period_range(period: str, offset: int, now: datetime):
 
 @router.get("/", response_model=ChartData)
 def get_chart(
-    period: str = Query("week", regex="^(week|month|year)$"),
+    period: str = Query("week", pattern="^(week|month|year)$"),
     offset: int = Query(1, ge=0, le=24),
     db: Session = Depends(get_db),
 ):
@@ -132,7 +132,7 @@ def _aggregate_by_month(db, start, end, labels, year):
 
 @router.get("/bad-days", response_model=List[BadDay])
 def get_bad_days(
-    period: str = Query("week", regex="^(week|month|year)$"),
+    period: str = Query("week", pattern="^(week|month|year)$"),
     offset: int = Query(1, ge=0, le=24),
     db: Session = Depends(get_db),
 ):

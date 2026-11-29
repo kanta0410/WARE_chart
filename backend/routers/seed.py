@@ -9,6 +9,7 @@ from datetime import datetime, timezone, timedelta, date
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from auth import require_api_token
 from database import get_db
 from models import ConditionRecord, NikkeiRecord
 
@@ -60,7 +61,10 @@ def _generate_nikkei_series(days: int, start: float = 38500.0) -> list:
 
 
 @router.post("/")
-def insert_seed_data(db: Session = Depends(get_db)):
+def insert_seed_data(
+    db: Session = Depends(get_db),
+    _: None = Depends(require_api_token),
+):
     """3ヶ月分のダミーデータを挿入（既存データがある場合はスキップ）"""
     # すでにデータがあればスキップ
     existing = db.query(ConditionRecord).count()
@@ -139,7 +143,10 @@ def insert_seed_data(db: Session = Depends(get_db)):
 
 
 @router.delete("/")
-def delete_all_data(db: Session = Depends(get_db)):
+def delete_all_data(
+    db: Session = Depends(get_db),
+    _: None = Depends(require_api_token),
+):
     """全データを削除してリセット"""
     cond_count = db.query(ConditionRecord).delete()
     nikkei_count = db.query(NikkeiRecord).delete()
